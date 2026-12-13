@@ -30,11 +30,15 @@ import {
 interface OffersListViewProps {
   onCreateOffer: () => void;
   onEditOffer: (id: string) => void;
+  tabBar?: React.ReactNode;
+  onSyncCount?: (count: number) => void;
 }
 
 export function OffersListView({
   onCreateOffer,
   onEditOffer,
+  tabBar,
+  onSyncCount,
 }: OffersListViewProps) {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -106,6 +110,12 @@ export function OffersListView({
   useEffect(() => {
     fetchOffers();
   }, []);
+
+  useEffect(() => {
+    if (!isLoading && onSyncCount) {
+      onSyncCount(offers.length);
+    }
+  }, [isLoading, offers.length, onSyncCount]);
 
   // Quick toggle is_active
   const handleToggleActive = async (offer: Offer, e: React.MouseEvent) => {
@@ -288,6 +298,11 @@ export function OffersListView({
 
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 border border-[#1a1716]/10 shadow-2xs space-y-3 font-mono text-xs">
+        {tabBar && (
+          <div className="pb-3 border-b border-[#1a1716]/10 flex items-center justify-between">
+            {tabBar}
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Search Box */}
           <div className="md:col-span-4 relative">

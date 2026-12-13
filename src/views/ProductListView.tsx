@@ -11,23 +11,20 @@ import {
   LayoutList, 
   LayoutGrid, 
   RefreshCw, 
-  AlertCircle, 
-  Zap, 
-  HardHat, 
-  Boxes, 
-  Sparkles, 
-  Flame, 
+  AlertCircle,
+  Sparkles,
+  Flame,
   Loader2,
-  PackageX,
-  Tag,
-  Wrench
+  PackageX
 } from 'lucide-react';
 
 interface ProductListViewProps {
   onAddProduct: () => void;
   onEditProduct: (id: string) => void;
-  onNavigateToOffers?: () => void;
-  onNavigateToTechnicians?: () => void;
+  categoryFilter: 'all' | ProductCategory;
+  onSelectCategory: (category: 'all' | ProductCategory) => void;
+  tabBar?: React.ReactNode;
+  onSyncProductCounts?: (counts: { allProducts: number; electrical: number; construction: number }) => void;
 }
 
 type SortOption = 'updated_desc' | 'name_asc' | 'price_asc' | 'price_desc' | 'stock_asc';
@@ -35,8 +32,10 @@ type SortOption = 'updated_desc' | 'name_asc' | 'price_asc' | 'price_desc' | 'st
 export function ProductListView({
   onAddProduct,
   onEditProduct,
-  onNavigateToOffers,
-  onNavigateToTechnicians,
+  categoryFilter,
+  onSelectCategory,
+  tabBar,
+  onSyncProductCounts,
 }: ProductListViewProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -44,7 +43,6 @@ export function ProductListView({
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | ProductCategory>('all');
   const [stockFilter, setStockFilter] = useState<'all' | 'in_stock' | 'out_of_stock' | 'low_stock'>('all');
   const [specialFilter, setSpecialFilter] = useState<'all' | 'emergency' | 'bestseller'>('all');
   const [sortBy, setSortBy] = useState<SortOption>('updated_desc');
@@ -53,8 +51,6 @@ export function ProductListView({
   // Deletion Modal State
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
-  const [techniciansCount, setTechniciansCount] = useState<number | null>(null);
-  const [offersCount, setOffersCount] = useState<number | null>(null);
 
   const { showToast } = useToast();
 
@@ -90,28 +86,6 @@ export function ProductListView({
 
   useEffect(() => {
     fetchProducts();
-
-    // Fetch technicians and offers count for category tab shortcuts
-    const fetchCounts = async () => {
-      try {
-        const { count: techCount } = await supabase
-          .from('technicians')
-          .select('*', { count: 'exact', head: true });
-        if (techCount !== null) {
-          setTechniciansCount(techCount);
-        }
-
-        const { count: offCount } = await supabase
-          .from('offers')
-          .select('*', { count: 'exact', head: true });
-        if (offCount !== null) {
-          setOffersCount(offCount);
-        }
-      } catch {
-        // non-blocking
-      }
-    };
-    fetchCounts();
   }, []);
 
   const handleStockStatusChange = (productId: string, newInStock: boolean) => {
@@ -199,20 +173,24 @@ export function ProductListView({
     };
   }, [products]);
 
+  useEffect(() => {
+    if (!isLoading && onSyncProductCounts) {
+      onSyncProductCounts({
+        allProducts: metrics.total,
+        electrical: metrics.electricalCount,
+        construction: metrics.constructionCount,
+      });
+    }
+  }, [isLoading, metrics.total, metrics.electricalCount, metrics.constructionCount, onSyncProductCounts]);
+
   return (
     <div className="space-y-6 pb-16 font-sans">
       {/* Top Banner & Header */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-[#1a1716]/10 pb-5">
         <div>
-          <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#1a1716]/50 block mb-1">
-            System Inventory Directory
-          </span>
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold italic text-[#1a1716] tracking-tight">
             Product Portfolio & Inventory
           </h1>
-          <p className="text-xs sm:text-sm text-[#1a1716]/70 mt-1 max-w-xl font-light">
-            Live catalog control for electrical and construction assets. Direct real-time sync with Supabase project <code className="font-mono text-[#2e4a3d] font-semibold">iffdkhzctkbglmvaayeh</code>.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
@@ -285,81 +263,8 @@ export function ProductListView({
       {/* Filter & Toolbar Box */}
       <div className="bg-white p-5 border border-[#1a1716]/10 shadow-2xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Category Tabs */}
-          <div className="flex items-center gap-1 p-1 bg-[#f2efeb] border border-[#1a1716]/8 overflow-x-auto font-mono text-[11px]">
-            <button
-              id="tab-category-all"
-              type="button"
-              onClick={() => setCategoryFilter('all')}
-              className={`px-3.5 py-1.5 uppercase tracking-wider transition whitespace-nowrap cursor-pointer ${
-                categoryFilter === 'all'
-                  ? 'bg-white text-[#1a1716] font-bold shadow-2xs border border-[#1a1716]/10'
-                  : 'text-[#1a1716]/70 hover:text-[#1a1716]'
-              }`}
-            >
-              All Categories ({products.length})
-            </button>
-            <button
-              id="tab-category-electrical"
-              type="button"
-              onClick={() => setCategoryFilter('electrical')}
-              className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                categoryFilter === 'electrical'
-                  ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border border-[#1a1716]/10'
-                  : 'text-[#1a1716]/70 hover:text-[#2e4a3d]'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 text-[#2e4a3d]" />
-              Electrical ({metrics.electricalCount})
-            </button>
-            <button
-              id="tab-category-construction"
-              type="button"
-              onClick={() => setCategoryFilter('construction')}
-              className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                categoryFilter === 'construction'
-                  ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border border-[#1a1716]/10'
-                  : 'text-[#1a1716]/70 hover:text-[#2e4a3d]'
-              }`}
-            >
-              <HardHat className="w-3.5 h-3.5 text-[#2e4a3d]" />
-              Construction ({metrics.constructionCount})
-            </button>
-
-            {/* Field Technicians Button moved here next to Construction */}
-            {onNavigateToTechnicians && (
-              <button
-                id="tab-nav-technicians"
-                type="button"
-                onClick={onNavigateToTechnicians}
-                className="px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-[#1a1716]/75 hover:text-[#2e4a3d] hover:bg-white border border-transparent hover:border-[#1a1716]/10 hover:shadow-2xs"
-                title="View & manage certified field technicians & service specialists roster"
-              >
-                <Wrench className="w-3.5 h-3.5 text-[#2e4a3d]" />
-                <span>Technicians</span>
-                {techniciansCount !== null && (
-                  <span className="text-[10px] text-[#2e4a3d] font-semibold">({techniciansCount})</span>
-                )}
-              </button>
-            )}
-
-            {/* Promotional Offers Button moved here next to Technicians */}
-            {onNavigateToOffers && (
-              <button
-                id="tab-nav-offers"
-                type="button"
-                onClick={onNavigateToOffers}
-                className="px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer text-[#1a1716]/75 hover:text-[#2e4a3d] hover:bg-white border border-transparent hover:border-[#1a1716]/10 hover:shadow-2xs"
-                title="View & manage active product promotions, discount codes, and coupons"
-              >
-                <Tag className="w-3.5 h-3.5 text-[#2e4a3d]" />
-                <span>Offers</span>
-                {offersCount !== null && (
-                  <span className="text-[10px] text-[#2e4a3d] font-semibold">({offersCount})</span>
-                )}
-              </button>
-            )}
-          </div>
+          {/* Persistent Category & Operations Tabs */}
+          {tabBar}
 
           {/* View Toggle & Sorting */}
           <div className="flex items-center gap-2 self-end lg:self-auto font-mono">
@@ -509,7 +414,7 @@ export function ProductListView({
             <button
               onClick={() => {
                 setSearchQuery('');
-                setCategoryFilter('all');
+                onSelectCategory('all');
                 setStockFilter('all');
                 setSpecialFilter('all');
               }}

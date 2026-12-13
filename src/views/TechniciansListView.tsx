@@ -31,6 +31,8 @@ import { DeleteTechnicianModal } from '../components/DeleteTechnicianModal';
 interface TechniciansListViewProps {
   onCreateTechnician: () => void;
   onEditTechnician: (id: string) => void;
+  tabBar?: React.ReactNode;
+  onSyncCount?: (count: number) => void;
 }
 
 const SECTOR_FILTERS: (TechnicianSector | 'All')[] = [
@@ -50,6 +52,8 @@ const SECTOR_FILTERS: (TechnicianSector | 'All')[] = [
 export function TechniciansListView({
   onCreateTechnician,
   onEditTechnician,
+  tabBar,
+  onSyncCount,
 }: TechniciansListViewProps) {
   const { showToast } = useToast();
   const [technicians, setTechnicians] = useState<Technician[]>([]);
@@ -87,6 +91,12 @@ export function TechniciansListView({
   useEffect(() => {
     loadTechnicians();
   }, []);
+
+  useEffect(() => {
+    if (!isLoading && onSyncCount) {
+      onSyncCount(technicians.length);
+    }
+  }, [isLoading, technicians.length, onSyncCount]);
 
   // Quick inline status change (available / busy / offline)
   const handleQuickStatusChange = async (techId: string, newStatus: TechnicianStatus) => {
@@ -270,6 +280,11 @@ export function TechniciansListView({
 
       {/* Filter and Search Toolbar */}
       <div className="bg-white p-4 border border-[#1a1716]/10 shadow-2xs space-y-3">
+        {tabBar && (
+          <div className="pb-3 border-b border-[#1a1716]/10 flex items-center justify-between">
+            {tabBar}
+          </div>
+        )}
         <div className="flex flex-col md:flex-row items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1 w-full">

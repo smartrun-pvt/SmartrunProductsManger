@@ -70,9 +70,6 @@ export function Navbar({ currentPath, onNavigate, productCount }: NavbarProps) {
               onClick={() => onNavigate('/')}
               className="flex items-center gap-3 text-left group transition cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-sm bg-white/10 border border-white/20 flex items-center justify-center text-white font-mono text-sm font-bold tracking-tight group-hover:bg-white/15 transition-colors">
-                SR
-              </div>
               <div>
                 <div className="font-display text-lg tracking-tight text-white flex items-center gap-2 font-bold">
                   SmartRun <span className="font-sans font-light text-xs tracking-wider uppercase text-emerald-300 bg-white/10 px-1.5 py-0.5 rounded-xs">Console</span>
