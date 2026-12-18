@@ -16,6 +16,7 @@ import {
 import { supabase } from '../lib/supabaseClient';
 import { useToast } from '../context/ToastContext';
 import { getColorInfo, getColorSwatchStyle } from '../lib/colorUtils';
+import { extractProductIdentifiers } from '../lib/productIdentifiers';
 
 interface ProductRowProps {
   key?: React.Key;
@@ -37,6 +38,7 @@ export function ProductRow({
   const thumbnail = product.image_urls?.[0] || '';
   const isLowStock = product.stock_quantity < 10;
   const isElectrical = product.category === 'electrical';
+  const identifiers = extractProductIdentifiers(product);
 
   const formatTimestamp = (dateStr?: string) => {
     if (!dateStr) return '—';
@@ -145,6 +147,8 @@ export function ProductRow({
             </button>
 
             <div className="font-mono text-[10px] text-[#1a1716]/60 truncate">
+              {identifiers.sku ? `SKU: ${identifiers.sku}` : ''}
+              {identifiers.sku && (product.unit || product.delivery_minutes) ? ' • ' : ''}
               {product.unit ? `Unit: ${product.unit}` : ''} 
               {product.delivery_minutes ? ` • ${product.delivery_minutes}m delivery` : ''}
             </div>

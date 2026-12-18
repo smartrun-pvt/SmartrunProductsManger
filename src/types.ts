@@ -84,6 +84,13 @@ export interface Product {
   color_variants?: ColorVariant[] | null;
   is_emergency: boolean;
   is_best_seller: boolean;
+  // Catalog & Google Merchant Center identifiers (optional / backward-compatible)
+  sku?: string | null;
+  mpn?: string | null;
+  gtin?: string | null;
+  hsn_code?: string | null;
+  google_product_category?: string | null;
+  identifier_exists?: boolean | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -109,6 +116,12 @@ export interface ProductFormData {
   color_variants?: ColorVariant[];
   is_emergency: boolean;
   is_best_seller: boolean;
+  sku?: string | null;
+  mpn?: string | null;
+  gtin?: string | null;
+  hsn_code?: string | null;
+  google_product_category?: string | null;
+  identifier_exists?: boolean | null;
 }
 
 export type TechnicianSector =

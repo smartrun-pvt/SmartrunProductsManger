@@ -15,6 +15,7 @@ import {
 import { supabase } from '../lib/supabaseClient';
 import { useToast } from '../context/ToastContext';
 import { getColorInfo, getColorSwatchStyle } from '../lib/colorUtils';
+import { extractProductIdentifiers } from '../lib/productIdentifiers';
 
 interface ProductCardProps {
   key?: React.Key;
@@ -36,6 +37,7 @@ export function ProductCard({
   const thumbnail = product.image_urls?.[0] || '';
   const isLowStock = product.stock_quantity < 10;
   const isElectrical = product.category === 'electrical';
+  const identifiers = extractProductIdentifiers(product);
 
   const handleToggleInStock = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -133,6 +135,12 @@ export function ProductCard({
           >
             {product.name}
           </h3>
+
+          {identifiers.sku && (
+            <div className="font-mono text-[10px] text-[#1a1716]/55 truncate" title={`SKU: ${identifiers.sku}`}>
+              SKU: {identifiers.sku}
+            </div>
+          )}
 
           {/* Color variants preview */}
           {((product.color_variants && product.color_variants.length > 0) || (product.colors && product.colors.length > 0)) && (

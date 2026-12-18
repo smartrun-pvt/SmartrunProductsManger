@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { supabase, configuredSiteUrl } from '../lib/supabaseClient';
+import { supabase, configuredSiteUrl, isSupabaseConfigured } from '../lib/supabaseClient';
 import { checkAdminMembership, AdminCheck } from '../lib/adminAuth';
 import type { User } from '@supabase/supabase-js';
 
@@ -86,6 +86,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function initAuth() {
       try {
         setIsLoading(true);
+
+        if (!isSupabaseConfigured) {
+          setUser(null);
+          setIsAdmin(false);
+          setAdminCheck(null);
+          setVerificationError(
+            'Supabase is not configured for this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your hosting environment variables and redeploy.'
+          );
+          return;
+        }
 
         // Surface OAuth redirect errors (e.g. cancelled consent or unconfigured provider)
         const searchParams = new URLSearchParams(window.location.search);
@@ -193,6 +203,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user, verifyAdmin]);
 
   const signIn = async (email: string, password: string): Promise<{ success: boolean; error?: string; check?: AdminCheck }> => {
+    if (!isSupabaseConfigured) {
+      return {
+        success: false,
+        error:
+          'Supabase is not configured for this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your hosting environment variables and redeploy.',
+      };
+    }
+
     try {
       setIsLoading(true);
       setVerificationError(null);
@@ -242,6 +260,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
+    if (!isSupabaseConfigured) {
+      return {
+        success: false,
+        error:
+          'Supabase is not configured for this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your hosting environment variables and redeploy.',
+      };
+    }
+
     try {
       setVerificationError(null);
       const redirectTo = `${configuredSiteUrl || window.location.origin}/`;

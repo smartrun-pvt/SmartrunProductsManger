@@ -8,8 +8,20 @@ import { TagsInput } from '../components/TagsInput';
 import { ColorsInput } from '../components/ColorsInput';
 import { ColorVariantsBuilder } from '../components/ColorVariantsBuilder';
 import { ProductOffersSection } from '../components/ProductOffersSection';
+import { ProductIdentifiersCard } from '../components/ProductIdentifiersCard';
 import { useToast } from '../context/ToastContext';
 import { getColorInfo } from '../lib/colorUtils';
+import {
+  ProductIdentifiers,
+  generateSmartSku,
+  generateSmartMpn,
+  isValidGtin,
+  suggestGoogleCategory,
+  extractProductIdentifiers,
+  stripIdentifierSpecs,
+  mergeIdentifiersIntoSpecs,
+  isMissingIdentifierColumnError,
+} from '../lib/productIdentifiers';
 import { 
   ArrowLeft, 
   Save, 
@@ -63,6 +75,14 @@ export function ProductFormView({
   const [tags, setTags] = useState<string[]>([]);
   const [colors, setColors] = useState<string[]>([]);
   const [colorVariants, setColorVariants] = useState<ColorVariant[]>([]);
+  const [identifiers, setIdentifiers] = useState<ProductIdentifiers>(() => ({
+    sku: isEditing ? '' : generateSmartSku({ category: 'electrical' }),
+    mpn: isEditing ? '' : generateSmartMpn({ category: 'electrical' }),
+    gtin: '',
+    hsn_code: '',
+    google_product_category: isEditing ? '' : suggestGoogleCategory('electrical'),
+    identifier_exists: false,
+  }));
 
   // UI state
   const [isLoadingProduct, setIsLoadingProduct] = useState<boolean>(isEditing);
@@ -184,7 +204,8 @@ export function ProductFormView({
               });
             });
           }
-          setSpecifications(loadedSpecs);
+          setIdentifiers(extractProductIdentifiers(data));
+          setSpecifications(stripIdentifierSpecs(loadedSpecs));
 
           // Safe FAQ parsing with guaranteed unique IDs
           const loadedFaqs: FaqItem[] = [];
@@ -289,10 +310,40 @@ export function ProductFormView({
     const parsedStock = parseInt(stockQuantity, 10);
     const parsedDelivery = parseInt(deliveryMinutes, 10);
 
+    const gtinClean = identifiers.gtin.replace(/[\s-]/g, '');
+    if (gtinClean && !isValidGtin(gtinClean)) {
+      setFormError('GTIN / Barcode must be 8, 12, 13, or 14 digits with a valid GS1 check digit.');
+      return;
+    }
+
+    // Automatically allot SKU, MPN, and Google Product Category if left empty
+    const resolvedSku =
+      identifiers.sku.trim() ||
+      generateSmartSku({ brand: brand.trim(), category, name: name.trim() });
+    const resolvedMpn =
+      identifiers.mpn.trim() ||
+      generateSmartMpn({ brand: brand.trim(), category, name: name.trim() });
+    const resolvedGoogleCategory =
+      identifiers.google_product_category.trim() ||
+      suggestGoogleCategory(category, subcategory.trim(), name.trim());
+    const resolvedIdentifiers: ProductIdentifiers = {
+      sku: resolvedSku,
+      mpn: resolvedMpn,
+      gtin: gtinClean,
+      hsn_code: identifiers.hsn_code.trim(),
+      google_product_category: resolvedGoogleCategory,
+      identifier_exists:
+        identifiers.identifier_exists || Boolean(gtinClean || (brand.trim() && resolvedMpn)),
+    };
+
+    const baseSpecs = specifications
+      .filter((s) => s.key.trim() && s.value.trim())
+      .map((s) => ({ key: s.key.trim(), value: s.value.trim() }));
+
     setIsSubmitting(true);
 
     try {
-      const payload: Partial<Product> = {
+      const basePayload: Partial<Product> = {
         name: name.trim(),
         brand: brand.trim(),
         category,
@@ -307,9 +358,7 @@ export function ProductFormView({
         is_emergency: isEmergency,
         is_best_seller: isBestSeller,
         image_urls: imageUrls.filter((url) => Boolean(url && url.trim())),
-        specifications: specifications
-          .filter((s) => s.key.trim() && s.value.trim())
-          .map((s) => ({ key: s.key.trim(), value: s.value.trim() })),
+        specifications: baseSpecs as any,
         faqs: faqs
           .filter((f) => ((f.q ?? (f as any).question ?? '')).trim() && ((f.a ?? (f as any).answer ?? '')).trim())
           .map((f) => ({
@@ -346,14 +395,39 @@ export function ProductFormView({
         updated_at: new Date().toISOString(),
       };
 
+      const payloadWithColumns: Partial<Product> = {
+        ...basePayload,
+        sku: resolvedIdentifiers.sku,
+        mpn: resolvedIdentifiers.mpn,
+        gtin: resolvedIdentifiers.gtin || null,
+        hsn_code: resolvedIdentifiers.hsn_code || null,
+        google_product_category: resolvedIdentifiers.google_product_category || null,
+        identifier_exists: resolvedIdentifiers.identifier_exists,
+      };
+
+      const payloadWithSpecFallback: Partial<Product> = {
+        ...basePayload,
+        specifications: mergeIdentifiersIntoSpecs(baseSpecs, resolvedIdentifiers) as any,
+      };
+
       let currentProductId = productId;
+      let savedViaFallback = false;
 
       if (isEditing && productId) {
-        // UPDATE existing product
-        const { error } = await supabase
+        // UPDATE existing product (try native columns first, fall back to specifications)
+        let { error } = await supabase
           .from('products')
-          .update(payload)
+          .update(payloadWithColumns)
           .eq('id', productId);
+
+        if (error && isMissingIdentifierColumnError(error)) {
+          savedViaFallback = true;
+          const retry = await supabase
+            .from('products')
+            .update(payloadWithSpecFallback)
+            .eq('id', productId);
+          error = retry.error;
+        }
 
         if (error) {
           throw error;
@@ -362,15 +436,28 @@ export function ProductFormView({
         showToast({
           type: 'success',
           title: 'Product Updated',
-          description: `"${name}" has been updated in the catalog.`,
+          description: savedViaFallback
+            ? `"${name}" updated (SKU: ${resolvedIdentifiers.sku} stored in specs).`
+            : `"${name}" updated (SKU: ${resolvedIdentifiers.sku}).`,
         });
       } else {
-        // INSERT new product
-        const { data: insertedProduct, error } = await supabase
+        // INSERT new product (try native columns first, fall back to specifications)
+        let { data: insertedProduct, error } = await supabase
           .from('products')
-          .insert(payload)
+          .insert(payloadWithColumns)
           .select('id')
           .single();
+
+        if (error && isMissingIdentifierColumnError(error)) {
+          savedViaFallback = true;
+          const retry = await supabase
+            .from('products')
+            .insert(payloadWithSpecFallback)
+            .select('id')
+            .single();
+          insertedProduct = retry.data;
+          error = retry.error;
+        }
 
         if (error) {
           throw error;
@@ -383,7 +470,9 @@ export function ProductFormView({
         showToast({
           type: 'success',
           title: 'Product Created',
-          description: `"${name}" is now live in the SmartRun catalog.`,
+          description: savedViaFallback
+            ? `"${name}" created with SKU ${resolvedIdentifiers.sku} (stored in specs).`
+            : `"${name}" is live with SKU ${resolvedIdentifiers.sku}.`,
         });
       }
 
@@ -603,6 +692,16 @@ export function ProductFormView({
               </div>
             </div>
           </div>
+
+          {/* 1b. Google Merchant Center & Catalog Identifiers */}
+          <ProductIdentifiersCard
+            value={identifiers}
+            onChange={setIdentifiers}
+            name={name}
+            brand={brand}
+            category={category}
+            subcategory={subcategory}
+          />
 
           {/* 2. Pricing & Stock Inventory Card */}
           <div className="bg-white p-6 border border-[#1a1716]/10 shadow-2xs space-y-4">

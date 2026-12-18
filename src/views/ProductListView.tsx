@@ -5,6 +5,7 @@ import { ProductRow } from '../components/ProductRow';
 import { ProductCard } from '../components/ProductCard';
 import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
 import { useToast } from '../context/ToastContext';
+import { extractProductIdentifiers } from '../lib/productIdentifiers';
 import { 
   Plus, 
   Search, 
@@ -127,7 +128,22 @@ export function ProductListView({
           const matchSub = product.subcategory?.toLowerCase().includes(q);
           const matchTags = product.tags?.some((t) => t.toLowerCase().includes(q));
           const matchColors = product.colors?.some((c) => c.toLowerCase().includes(q));
-          return matchName || matchBrand || matchSub || matchTags || matchColors;
+          const ids = extractProductIdentifiers(product);
+          const matchSku = ids.sku.toLowerCase().includes(q);
+          const matchMpn = ids.mpn.toLowerCase().includes(q);
+          const matchGtin = ids.gtin.toLowerCase().includes(q);
+          const matchHsn = ids.hsn_code.toLowerCase().includes(q);
+          return (
+            matchName ||
+            matchBrand ||
+            matchSub ||
+            matchTags ||
+            matchColors ||
+            matchSku ||
+            matchMpn ||
+            matchGtin ||
+            matchHsn
+          );
         }
 
         return true;

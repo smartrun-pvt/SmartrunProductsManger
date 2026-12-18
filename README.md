@@ -52,4 +52,23 @@ npm run dev
 npm run lint
 npm run build
 npx tsx src/lib/adminAuth.test.ts
+npx tsx src/lib/productIdentifiers.test.ts
+```
+
+## Optional Supabase Migration (Google Merchant Identifiers)
+
+Products automatically save SKU, MPN, GTIN/EAN-13, HSN, Google Product Category, and `identifier_exists` right away (falling back cleanly to `specifications` if columns do not exist). To store them in indexed native columns on `products`, run this SQL in your Supabase SQL Editor:
+
+```sql
+ALTER TABLE products
+  ADD COLUMN IF NOT EXISTS sku TEXT,
+  ADD COLUMN IF NOT EXISTS mpn TEXT,
+  ADD COLUMN IF NOT EXISTS gtin TEXT,
+  ADD COLUMN IF NOT EXISTS hsn_code TEXT,
+  ADD COLUMN IF NOT EXISTS google_product_category TEXT,
+  ADD COLUMN IF NOT EXISTS identifier_exists BOOLEAN DEFAULT false;
+
+CREATE UNIQUE INDEX IF NOT EXISTS products_sku_unique_idx
+  ON products (sku)
+  WHERE sku IS NOT NULL AND sku <> '';
 ```
