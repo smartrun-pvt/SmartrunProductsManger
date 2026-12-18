@@ -11,6 +11,7 @@ export interface AuthContextType {
   isVerifying: boolean;
   verificationError: string | null;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string; check?: AdminCheck }>;
+  signInWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
   retryAdminCheck: () => Promise<AdminCheck>;
 }
@@ -54,11 +55,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setVerificationError(null);
       setIsVerifying(false);
     } else if (checkResult.kind === 'not_admin') {
-      // Confirmed non-admin: must sign out
+      // Confirmed non-admin: must sign out and inform the user why access was denied
       setAdminCheck(checkResult);
       setIsAdmin(false);
       setUser(null);
-      setVerificationError(null);
+      setVerificationError(
+        'This account does not have administrative privileges for Giriraj Product Manager.'
+      );
       setIsVerifying(false);
       try {
         await supabase.auth.signOut();
@@ -83,6 +86,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function initAuth() {
       try {
         setIsLoading(true);
+
+        // Surface OAuth redirect errors (e.g. cancelled consent or unconfigured provider)
+        const searchParams = new URLSearchParams(window.location.search);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const oauthError =
+          searchParams.get('error_description') ||
+          hashParams.get('error_description') ||
+          searchParams.get('error') ||
+          hashParams.get('error');
+
+        if (oauthError) {
+          const decoded = oauthError.replace(/\+/g, ' ');
+          setUser(null);
+          setIsAdmin(false);
+          setAdminCheck(null);
+          setVerificationError(`Google sign-in failed: ${decoded}`);
+          window.history.replaceState(null, '', window.location.pathname || '/');
+          return;
+        }
+
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
         if (!isMountedRef.current) return;
@@ -125,7 +148,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         setIsAdmin(false);
         setAdminCheck(null);
-        setVerificationError(null);
         setIsLoading(false);
         setIsVerifying(false);
       } else if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
@@ -211,6 +233,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signInWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
+    try {
+      setVerificationError(null);
+      const redirectTo = `${window.location.origin}/`;
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: {
+            prompt: 'select_account',
+          },
+        },
+      });
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      return { success: true };
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'An unexpected error occurred while connecting to Google.';
+      return { success: false, error: message };
+    }
+  };
+
   const signOut = async () => {
     try {
       setIsLoading(true);
@@ -239,6 +290,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isVerifying,
         verificationError,
         signIn,
+        signInWithGoogle,
         signOut,
         retryAdminCheck,
       }}
