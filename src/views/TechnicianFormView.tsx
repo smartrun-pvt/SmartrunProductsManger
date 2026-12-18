@@ -389,7 +389,7 @@ export function TechnicianFormView({
               </h1>
             </div>
             <p className="text-xs font-mono text-[#1a1716]/60">
-              {isEditing ? `ID: ${technicianId}` : 'Add verified field specialist to the Giriraj roster'}
+              {isEditing ? `ID: ${technicianId}` : 'Add verified field specialist to the SmartRun roster'}
             </p>
           </div>
         </div>
@@ -565,7 +565,7 @@ export function TechnicianFormView({
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. GIR-ELEC-01"
+                  placeholder="e.g. SR-ELEC-01"
                   value={badgeId}
                   onChange={(e) => setBadgeId(e.target.value)}
                   className="w-full text-xs font-mono px-3 py-2 bg-white border border-[#1a1716]/20 rounded-sm focus:outline-none focus:border-[#2e4a3d]"
@@ -637,7 +637,7 @@ export function TechnicianFormView({
                 <input
                   type="tel"
                   required
-                  placeholder="e.g. 6239006295"
+                  placeholder="e.g. 9876543210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full text-xs font-mono px-3 py-2 bg-white border border-[#1a1716]/20 rounded-sm focus:outline-none focus:border-[#2e4a3d]"
@@ -659,7 +659,7 @@ export function TechnicianFormView({
                 </label>
                 <input
                   type="tel"
-                  placeholder="e.g. 6239006295"
+                  placeholder="e.g. 9876543210"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   className="w-full text-xs font-mono px-3 py-2 bg-white border border-[#1a1716]/20 rounded-sm focus:outline-none focus:border-[#2e4a3d]"
@@ -672,7 +672,7 @@ export function TechnicianFormView({
                 </label>
                 <input
                   type="email"
-                  placeholder="technician@giriraj.in"
+                  placeholder="technician@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full text-xs px-3 py-2 bg-white border border-[#1a1716]/20 rounded-sm focus:outline-none focus:border-[#2e4a3d]"

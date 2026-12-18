@@ -182,7 +182,7 @@ export function OfferFormModal({
 
     const cleanCode = code.trim().toUpperCase().replace(/\s+/g, '');
     if (!cleanCode) {
-      setFormError('Coupon code is required (e.g. GIRIRAJ10).');
+      setFormError('Coupon code is required (e.g. SAVE10).');
       return;
     }
 

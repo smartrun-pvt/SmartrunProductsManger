@@ -213,7 +213,7 @@ export function TechniciansListView({
             </h1>
           </div>
           <p className="text-xs font-mono text-[#1a1716]/60 mt-1">
-            Manage certified electricians, plumbers, and maintenance specialists linked to Giriraj services
+            Manage certified electricians, plumbers, and maintenance specialists linked to SmartRun services
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Product, ProductCategory, SpecificationItem, FaqItem, Offer, ColorVariant } from '../types';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, supabaseProjectRef } from '../lib/supabaseClient';
 import { ImageUploader } from '../components/ImageUploader';
 import { SpecificationsBuilder } from '../components/SpecificationsBuilder';
 import { FaqBuilder } from '../components/FaqBuilder';
@@ -383,7 +383,7 @@ export function ProductFormView({
         showToast({
           type: 'success',
           title: 'Product Created',
-          description: `"${name}" is now live in the Giriraj catalog.`,
+          description: `"${name}" is now live in the SmartRun catalog.`,
         });
       }
 
@@ -890,7 +890,7 @@ export function ProductFormView({
               <Info className="w-3.5 h-3.5" /> Direct Data Sync
             </div>
             <p className="text-white/80 text-[10px] leading-relaxed">
-              Target Supabase project <code className="font-mono text-white font-bold">iffdkhzctkbglmvaayeh</code>. Changes reflect immediately on the public storefront upon publication.
+              Target Supabase project <code className="font-mono text-white font-bold">{supabaseProjectRef}</code>. Changes reflect immediately on the public storefront upon publication.
             </p>
           </div>
         </div>

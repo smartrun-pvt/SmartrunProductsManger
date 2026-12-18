@@ -157,7 +157,7 @@ export function OfferFormView({
     // Validation
     const cleanCode = code.trim().toUpperCase().replace(/\s+/g, '');
     if (!cleanCode) {
-      setFormError('Coupon code is required (e.g. GIRIRAJ10).');
+      setFormError('Coupon code is required (e.g. SAVE10).');
       return;
     }
 
@@ -411,7 +411,7 @@ export function OfferFormView({
                     id="input-offer-code"
                     type="text"
                     required
-                    placeholder="e.g. GIRIRAJ10, MONSOON500"
+                    placeholder="e.g. SAVE10, MONSOON500"
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))}
                     className="w-full text-sm font-mono font-bold tracking-wider uppercase px-3.5 py-2.5 bg-white border border-[#1a1716]/15 focus:outline-none focus:border-[#2e4a3d] text-[#1a1716]"
@@ -668,7 +668,7 @@ export function OfferFormView({
             {scopeMode === 'all' && (
               <div className="p-3 bg-[#f2efeb] border border-[#1a1716]/10 text-xs font-mono text-[#1a1716]/70 flex items-center gap-2">
                 <Info className="w-4 h-4 text-[#2e4a3d] shrink-0" />
-                <span>This offer will be eligible for all products in the Giriraj catalog.</span>
+                <span>This offer will be eligible for all products in the SmartRun catalog.</span>
               </div>
             )}
 

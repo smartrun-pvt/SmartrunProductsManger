@@ -66,7 +66,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
       if (check.kind === 'admin') {
         onSuccess();
       } else if (check.kind === 'not_admin') {
-        setLocalError('This account does not have administrative privileges for Giriraj Product Manager.');
+        setLocalError('This account does not have administrative privileges for SmartRun Product Manager.');
       } else if (check.kind === 'error') {
         setLocalError(`Admin verification check failed: ${check.message}`);
       }
@@ -106,17 +106,9 @@ export function LoginView({ onSuccess }: LoginViewProps) {
           </div>
 
           <div className="relative z-10 space-y-6">
-            <div className="inline-flex items-center gap-2 font-mono text-[0.65rem] tracking-wider uppercase border border-white/30 px-3 py-1.5 backdrop-blur-xs text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              System: Secure RLS Connection Established
-            </div>
-
             <div>
-              <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-white/60 block mb-2">
-                Node Index 01 / Admin Portal
-              </span>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold italic leading-[0.95] text-white tracking-tight">
-                Giriraj Product Manager
+                SmartRun Product Manager
               </h1>
             </div>
 
@@ -128,7 +120,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
           {/* Bottom Visual Panel Meta */}
           <div className="relative z-10 pt-12 lg:pt-0">
             <div className="font-mono text-[0.65rem] uppercase tracking-[0.15em] text-white/60">
-              Giriraj Electricals & Construction &copy; 2024
+              SmartRun Material Pvt. Ltd. &copy; 2026
             </div>
           </div>
         </div>
@@ -188,7 +180,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                   id="input-login-email"
                   type="email"
                   required
-                  placeholder="admin@giriraj.in"
+                  placeholder="admin@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full py-2.5 px-0 bg-transparent border-0 border-b border-[#1a1716]/20 text-[#1a1716] text-sm sm:text-base placeholder:text-[#1a1716]/30 focus:outline-none focus:border-[#2e4a3d] focus:ring-0 transition-colors"

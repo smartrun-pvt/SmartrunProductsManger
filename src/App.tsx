@@ -10,19 +10,22 @@ import { OffersListView } from './views/OffersListView';
 import { OfferFormView } from './views/OfferFormView';
 import { TechniciansListView } from './views/TechniciansListView';
 import { TechnicianFormView } from './views/TechnicianFormView';
-import { supabase } from './lib/supabaseClient';
+import { supabase, supabaseProjectRef } from './lib/supabaseClient';
 import { ProductCategory } from './types';
 import { Loader2 } from 'lucide-react';
 
 function AppContent() {
   const { user, isAdmin, isLoading } = useAuth();
   
-  // Custom router state from URL pathname / hash
-  const [currentPath, setCurrentPath] = useState<string>(() => {
+  // Ignore OAuth callback hash fragments (e.g. #access_token=...) when reading routes
+  const getSafeRoutePath = () => {
     const hash = window.location.hash.replace(/^#/, '');
-    if (hash) return hash;
+    if (hash && hash.startsWith('/')) return hash;
     return window.location.pathname || '/';
-  });
+  };
+
+  // Custom router state from URL pathname / hash
+  const [currentPath, setCurrentPath] = useState<string>(getSafeRoutePath);
 
   // Persistent category filter across tabs
   const [categoryFilter, setCategoryFilter] = useState<'all' | ProductCategory>('all');
@@ -37,9 +40,7 @@ function AppContent() {
   // Sync route on popstate (browser Back / Forward buttons)
   useEffect(() => {
     const handleLocationChange = () => {
-      const hash = window.location.hash.replace(/^#/, '');
-      const path = hash || window.location.pathname || '/';
-      setCurrentPath(path);
+      setCurrentPath(getSafeRoutePath());
     };
 
     window.addEventListener('popstate', handleLocationChange);
@@ -172,7 +173,7 @@ function AppContent() {
         <div className="text-xs font-semibold tracking-widest uppercase">
           Verifying Admin Session...
         </div>
-        <div className="text-[10px] text-[#1a1716]/60">public.admin_users (RLS) &bull; iffdkhzctkbglmvaayeh</div>
+        <div className="text-[10px] text-[#1a1716]/60">public.admin_users (RLS) &bull; {supabaseProjectRef}</div>
       </div>
     );
   }

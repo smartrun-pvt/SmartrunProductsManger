@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { supabase } from '../lib/supabaseClient';
+import { supabase, configuredSiteUrl } from '../lib/supabaseClient';
 import { checkAdminMembership, AdminCheck } from '../lib/adminAuth';
 import type { User } from '@supabase/supabase-js';
 
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAdmin(false);
       setUser(null);
       setVerificationError(
-        'This account does not have administrative privileges for Giriraj Product Manager.'
+        'This account does not have administrative privileges for SmartRun Product Manager.'
       );
       setIsVerifying(false);
       try {
@@ -120,6 +120,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         if (session?.user) {
+          // Clean OAuth callback tokens/code from URL bar after Supabase hydrates session
+          const hasOAuthHash =
+            window.location.hash.includes('access_token=') ||
+            window.location.hash.includes('refresh_token=');
+          const hasOAuthCode = searchParams.has('code');
+          if (hasOAuthHash || hasOAuthCode) {
+            window.history.replaceState(null, '', window.location.pathname || '/');
+          }
           setUser(session.user);
           await verifyAdmin(session.user);
         } else {
@@ -215,7 +223,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (check.kind === 'not_admin') {
         return {
           success: false,
-          error: 'This account does not have administrative privileges for Giriraj Product Manager.',
+          error: 'This account does not have administrative privileges for SmartRun Product Manager.',
           check,
         };
       }
@@ -236,7 +244,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
     try {
       setVerificationError(null);
-      const redirectTo = `${window.location.origin}/`;
+      const redirectTo = `${configuredSiteUrl || window.location.origin}/`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

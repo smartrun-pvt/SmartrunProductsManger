@@ -21,7 +21,7 @@ export function runAdminAuthTests(): { passed: boolean; results: string[] } {
     }
   }
 
-  const mockUser = { id: 'test-user-123', email: 'admin@giriraj.in' };
+  const mockUser = { id: 'test-user-123', email: 'admin@example.com' };
 
   // Initial clean state
   const initialState: AuthAdminState<typeof mockUser> = {

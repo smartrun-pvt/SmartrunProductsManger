@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-// Color Swatch and CSS Mapping Utility for Giriraj Catalog and Storefront
+// Color Swatch and CSS Mapping Utility for SmartRun Catalog and Storefront
 
 export interface ColorMeta {
   hex: string;

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { supabaseProjectRef } from '../lib/supabaseClient';
 import { 
   Boxes, 
   LogOut, 
@@ -49,7 +50,7 @@ export function Navbar({ currentPath, onNavigate, productCount }: NavbarProps) {
   }, [isProfileOpen]);
 
   // Derive initial & display info
-  const userEmail = user?.email || 'admin@giriraj.in';
+  const userEmail = user?.email || '';
   const initial = (userEmail.charAt(0) || 'A').toUpperCase();
   const displayName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'Administrator';
 
@@ -188,7 +189,7 @@ export function Navbar({ currentPath, onNavigate, productCount }: NavbarProps) {
                       <Database className="w-3 h-3 text-[#2e4a3d]" />
                       Project:
                     </span>
-                    <span className="font-semibold text-slate-800 text-[11px]">iffdkhzctkbglmvaayeh</span>
+                    <span className="font-semibold text-slate-800 text-[11px]">{supabaseProjectRef}</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600">
                     <span className="text-slate-500 text-[11px]">Security:</span>
