@@ -95,9 +95,9 @@ export function ProductRow({
       className="border-b border-[#1a1716]/8 hover:bg-[#f2efeb]/50 transition-colors group text-xs"
     >
       {/* Product Image & Title */}
-      <td className="py-3.5 pl-4 pr-3 max-w-[320px]">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-[#f2efeb] border border-[#1a1716]/15 overflow-hidden shrink-0 relative">
+      <td className="py-3.5 pl-4 pr-3 w-[320px] max-w-[320px] align-top">
+        <div className="flex items-start gap-3">
+          <div className="w-12 h-12 bg-[#f2efeb] border border-[#1a1716]/15 overflow-hidden shrink-0 relative mt-0.5">
             {thumbnail ? (
               <img
                 src={thumbnail}
@@ -121,7 +121,7 @@ export function ProductRow({
             )}
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-mono text-[10px] uppercase font-bold text-[#1a1716]/70 tracking-wider">
                 {product.brand}
@@ -140,7 +140,7 @@ export function ProductRow({
 
             <button
               onClick={() => onEdit(product.id)}
-              className="text-left font-semibold text-[#1a1716] hover:text-[#2e4a3d] truncate block mt-0.5 text-sm transition cursor-pointer"
+              className="text-left font-semibold text-[#1a1716] hover:text-[#2e4a3d] block w-full whitespace-normal break-words leading-snug mt-0.5 text-sm transition cursor-pointer"
               title={product.name}
             >
               {product.name}

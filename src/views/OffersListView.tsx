@@ -5,7 +5,6 @@ import { useToast } from '../context/ToastContext';
 import { DeleteOfferModal } from '../components/DeleteOfferModal';
 import { 
   Tag, 
-  Plus, 
   Search, 
   Filter, 
   Calendar, 
@@ -250,16 +249,6 @@ export function OffersListView({
             Offers & Discount Coupons
           </h1>
         </div>
-
-        <button
-          id="btn-create-new-offer"
-          type="button"
-          onClick={onCreateOffer}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1a1716] hover:bg-[#2e4a3d] active:bg-[#233a30] text-white font-mono text-xs uppercase tracking-widest font-semibold transition cursor-pointer shadow-sm self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>+ Create New Offer</span>
-        </button>
       </div>
 
       {/* Metrics Row */}
@@ -298,11 +287,6 @@ export function OffersListView({
 
       {/* Filter & Search Bar */}
       <div className="bg-white p-4 border border-[#1a1716]/10 shadow-2xs space-y-3 font-mono text-xs">
-        {tabBar && (
-          <div className="pb-3 border-b border-[#1a1716]/10 flex items-center justify-between">
-            {tabBar}
-          </div>
-        )}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           {/* Search Box */}
           <div className="md:col-span-4 relative">

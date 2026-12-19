@@ -30,7 +30,7 @@ export function SectionTabsBar({
   return (
     <div
       id="section-tabs-navbar"
-      className="flex items-center gap-1 p-1 bg-[#f2efeb] border border-[#1a1716]/8 overflow-x-auto font-mono text-[11px]"
+      className="flex items-center gap-1 py-1.5 overflow-x-auto font-mono text-[11px]"
       role="tablist"
       aria-label="Catalog and Operations Navigation"
     >
@@ -42,8 +42,8 @@ export function SectionTabsBar({
         onClick={() => onSelectCategory('all')}
         className={`px-3.5 py-1.5 uppercase tracking-wider transition whitespace-nowrap cursor-pointer border ${
           activeTab === 'all'
-            ? 'bg-white text-[#1a1716] font-bold shadow-2xs border-[#1a1716]/10'
-            : 'border-transparent text-[#1a1716]/70 hover:text-[#1a1716] hover:bg-white/60'
+            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-white'
+            : 'border-transparent text-white/80 hover:text-white hover:bg-white/10'
         }`}
       >
         All Categories{counts.allProducts !== null ? ` (${counts.allProducts})` : ''}
@@ -57,11 +57,11 @@ export function SectionTabsBar({
         onClick={() => onSelectCategory('electrical')}
         className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
           activeTab === 'electrical'
-            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-[#1a1716]/10'
-            : 'border-transparent text-[#1a1716]/70 hover:text-[#2e4a3d] hover:bg-white/60'
+            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-white'
+            : 'border-transparent text-white/80 hover:text-white hover:bg-white/10'
         }`}
       >
-        <Zap className="w-3.5 h-3.5 text-[#2e4a3d]" />
+        <Zap className={`w-3.5 h-3.5 ${activeTab === 'electrical' ? 'text-[#2e4a3d]' : 'text-white/80'}`} />
         <span>Electrical{counts.electrical !== null ? ` (${counts.electrical})` : ''}</span>
       </button>
 
@@ -73,11 +73,11 @@ export function SectionTabsBar({
         onClick={() => onSelectCategory('construction')}
         className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
           activeTab === 'construction'
-            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-[#1a1716]/10'
-            : 'border-transparent text-[#1a1716]/70 hover:text-[#2e4a3d] hover:bg-white/60'
+            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-white'
+            : 'border-transparent text-white/80 hover:text-white hover:bg-white/10'
         }`}
       >
-        <HardHat className="w-3.5 h-3.5 text-[#2e4a3d]" />
+        <HardHat className={`w-3.5 h-3.5 ${activeTab === 'construction' ? 'text-[#2e4a3d]' : 'text-white/80'}`} />
         <span>Construction{counts.construction !== null ? ` (${counts.construction})` : ''}</span>
       </button>
 
@@ -89,15 +89,17 @@ export function SectionTabsBar({
         onClick={onNavigateToTechnicians}
         className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
           activeTab === 'technicians'
-            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-[#1a1716]/10'
-            : 'border-transparent text-[#1a1716]/75 hover:text-[#2e4a3d] hover:bg-white hover:border-[#1a1716]/10 hover:shadow-2xs'
+            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-white'
+            : 'border-transparent text-white/80 hover:text-white hover:bg-white/10 hover:border-white/15'
         }`}
         title="View & manage certified field technicians & service specialists roster"
       >
-        <Wrench className="w-3.5 h-3.5 text-[#2e4a3d]" />
+        <Wrench className={`w-3.5 h-3.5 ${activeTab === 'technicians' ? 'text-[#2e4a3d]' : 'text-white/80'}`} />
         <span>Technicians</span>
         {counts.technicians !== null && (
-          <span className="text-[10px] text-[#2e4a3d] font-semibold">({counts.technicians})</span>
+          <span className={`text-[10px] font-semibold ${activeTab === 'technicians' ? 'text-[#2e4a3d]' : 'text-white/75'}`}>
+            ({counts.technicians})
+          </span>
         )}
       </button>
 
@@ -109,15 +111,17 @@ export function SectionTabsBar({
         onClick={onNavigateToOffers}
         className={`px-3.5 py-1.5 uppercase tracking-wider transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer border ${
           activeTab === 'offers'
-            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-[#1a1716]/10'
-            : 'border-transparent text-[#1a1716]/75 hover:text-[#2e4a3d] hover:bg-white hover:border-[#1a1716]/10 hover:shadow-2xs'
+            ? 'bg-white text-[#2e4a3d] font-bold shadow-2xs border-white'
+            : 'border-transparent text-white/80 hover:text-white hover:bg-white/10 hover:border-white/15'
         }`}
         title="View & manage active product promotions, discount codes, and coupons"
       >
-        <Tag className="w-3.5 h-3.5 text-[#2e4a3d]" />
+        <Tag className={`w-3.5 h-3.5 ${activeTab === 'offers' ? 'text-[#2e4a3d]' : 'text-white/80'}`} />
         <span>Offers</span>
         {counts.offers !== null && (
-          <span className="text-[10px] text-[#2e4a3d] font-semibold">({counts.offers})</span>
+          <span className={`text-[10px] font-semibold ${activeTab === 'offers' ? 'text-[#2e4a3d]' : 'text-white/75'}`}>
+            ({counts.offers})
+          </span>
         )}
       </button>
     </div>

@@ -9,9 +9,8 @@ import { extractProductIdentifiers } from '../lib/productIdentifiers';
 import { 
   Plus, 
   Search, 
-  LayoutList, 
-  LayoutGrid, 
-  RefreshCw, 
+  LayoutList,
+  LayoutGrid,
   AlertCircle,
   Sparkles,
   Flame,
@@ -25,6 +24,8 @@ interface ProductListViewProps {
   categoryFilter: 'all' | ProductCategory;
   onSelectCategory: (category: 'all' | ProductCategory) => void;
   tabBar?: React.ReactNode;
+  refreshTrigger?: number;
+  onLoadingChange?: (isLoading: boolean) => void;
   onSyncProductCounts?: (counts: { allProducts: number; electrical: number; construction: number }) => void;
 }
 
@@ -36,6 +37,8 @@ export function ProductListView({
   categoryFilter,
   onSelectCategory,
   tabBar,
+  refreshTrigger = 0,
+  onLoadingChange,
   onSyncProductCounts,
 }: ProductListViewProps) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -87,7 +90,13 @@ export function ProductListView({
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [refreshTrigger]);
+
+  useEffect(() => {
+    if (onLoadingChange) {
+      onLoadingChange(isLoading);
+    }
+  }, [isLoading, onLoadingChange]);
 
   const handleStockStatusChange = (productId: string, newInStock: boolean) => {
     setProducts((prev) =>
@@ -201,38 +210,6 @@ export function ProductListView({
 
   return (
     <div className="space-y-6 pb-16 font-sans">
-      {/* Top Banner & Header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-[#1a1716]/10 pb-5">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold italic text-[#1a1716] tracking-tight">
-            Product Portfolio & Inventory
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <button
-            type="button"
-            id="btn-refresh-products"
-            onClick={fetchProducts}
-            disabled={isLoading}
-            className="p-3 bg-white border border-[#1a1716]/15 hover:border-[#1a1716]/30 text-[#1a1716] transition cursor-pointer shadow-2xs"
-            title="Refresh database records"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#2e4a3d]' : ''}`} />
-          </button>
-
-          <button
-            type="button"
-            id="btn-add-new-product"
-            onClick={onAddProduct}
-            className="inline-flex items-center gap-2 px-5 py-3 bg-[#1a1716] hover:bg-[#2e4a3d] active:bg-[#233a30] text-white text-xs font-mono uppercase tracking-widest font-semibold transition cursor-pointer shadow-sm"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            Add Product
-          </button>
-        </div>
-      </div>
-
       {/* Architectural Metrics Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-white p-4 border border-[#1a1716]/10 shadow-2xs">
@@ -278,12 +255,32 @@ export function ProductListView({
 
       {/* Filter & Toolbar Box */}
       <div className="bg-white p-5 border border-[#1a1716]/10 shadow-2xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Persistent Category & Operations Tabs */}
-          {tabBar}
+        {/* Search Bar & Sub-Filters Row */}
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <div className="relative flex-1 w-full">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1a1716]/40">
+              <Search className="w-4 h-4" />
+            </div>
+            <input
+              id="input-search-products"
+              type="text"
+              placeholder="Search product name, brand (Havells, Polycab), SKU, tags, or variants..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-xs bg-[#f2efeb]/60 border border-[#1a1716]/15 text-[#1a1716] placeholder:text-[#1a1716]/40 focus:outline-none focus:border-[#2e4a3d] focus:bg-white transition"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[10px] font-mono uppercase text-[#1a1716]/50 hover:text-[#1a1716]"
+              >
+                Clear
+              </button>
+            )}
+          </div>
 
           {/* View Toggle & Sorting */}
-          <div className="flex items-center gap-2 self-end lg:self-auto font-mono">
+          <div className="flex items-center gap-2 self-end sm:self-auto font-mono shrink-0">
             {/* Sort Dropdown */}
             <div className="relative">
               <select
@@ -328,71 +325,46 @@ export function ProductListView({
           </div>
         </div>
 
-        {/* Search Bar & Sub-Filters Row */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 pt-3 border-t border-[#1a1716]/10">
-          <div className="relative flex-1 w-full">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#1a1716]/40">
-              <Search className="w-4 h-4" />
-            </div>
-            <input
-              id="input-search-products"
-              type="text"
-              placeholder="Search product name, brand (Havells, Polycab), tags, or variants..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs bg-[#f2efeb]/60 border border-[#1a1716]/15 text-[#1a1716] placeholder:text-[#1a1716]/40 focus:outline-none focus:border-[#2e4a3d] focus:bg-white transition"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[10px] font-mono uppercase text-[#1a1716]/50 hover:text-[#1a1716]"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+        {/* Quick Filter Chips */}
+        <div className="flex items-center gap-2 overflow-x-auto w-full font-mono text-[10px] uppercase tracking-wider pt-3 border-t border-[#1a1716]/10">
+          <button
+            id="filter-chip-low-stock"
+            onClick={() => setStockFilter(stockFilter === 'low_stock' ? 'all' : 'low_stock')}
+            className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+              stockFilter === 'low_stock'
+                ? 'bg-rose-50 text-rose-800 border-rose-300 font-bold'
+                : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
+            }`}
+          >
+            <AlertCircle className="w-3 h-3 text-rose-600" />
+            Low Stock (&lt;10)
+          </button>
 
-          {/* Quick Filter Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto font-mono text-[10px] uppercase tracking-wider pb-1 sm:pb-0">
-            <button
-              id="filter-chip-low-stock"
-              onClick={() => setStockFilter(stockFilter === 'low_stock' ? 'all' : 'low_stock')}
-              className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
-                stockFilter === 'low_stock'
-                  ? 'bg-rose-50 text-rose-800 border-rose-300 font-bold'
-                  : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
-              }`}
-            >
-              <AlertCircle className="w-3 h-3 text-rose-600" />
-              Low Stock (&lt;10)
-            </button>
+          <button
+            id="filter-chip-emergency"
+            onClick={() => setSpecialFilter(specialFilter === 'emergency' ? 'all' : 'emergency')}
+            className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+              specialFilter === 'emergency'
+                ? 'bg-amber-50 text-amber-900 border-amber-300 font-bold'
+                : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
+            }`}
+          >
+            <Flame className="w-3 h-3 text-amber-600" />
+            30m Emergency
+          </button>
 
-            <button
-              id="filter-chip-emergency"
-              onClick={() => setSpecialFilter(specialFilter === 'emergency' ? 'all' : 'emergency')}
-              className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
-                specialFilter === 'emergency'
-                  ? 'bg-amber-50 text-amber-900 border-amber-300 font-bold'
-                  : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
-              }`}
-            >
-              <Flame className="w-3 h-3 text-amber-600" />
-              30m Emergency
-            </button>
-
-            <button
-              id="filter-chip-bestseller"
-              onClick={() => setSpecialFilter(specialFilter === 'bestseller' ? 'all' : 'bestseller')}
-              className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
-                specialFilter === 'bestseller'
-                  ? 'bg-[#2e4a3d]/10 text-[#2e4a3d] border-[#2e4a3d]/30 font-bold'
-                  : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
-              }`}
-            >
-              <Sparkles className="w-3 h-3 text-[#2e4a3d]" />
-              Best Sellers
-            </button>
-          </div>
+          <button
+            id="filter-chip-bestseller"
+            onClick={() => setSpecialFilter(specialFilter === 'bestseller' ? 'all' : 'bestseller')}
+            className={`px-3 py-1.5 transition flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+              specialFilter === 'bestseller'
+                ? 'bg-[#2e4a3d]/10 text-[#2e4a3d] border-[#2e4a3d]/30 font-bold'
+                : 'bg-white text-[#1a1716]/70 border-[#1a1716]/15 hover:bg-[#f2efeb]'
+            }`}
+          >
+            <Sparkles className="w-3 h-3 text-[#2e4a3d]" />
+            Best Sellers
+          </button>
         </div>
       </div>
 

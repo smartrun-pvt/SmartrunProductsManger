@@ -2,16 +2,20 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   LogOut,
-  ShieldCheck
+  ShieldCheck,
 } from 'lucide-react';
 
 interface NavbarProps {
   currentPath: string;
   onNavigate: (path: string) => void;
+  tabsBar?: React.ReactNode;
   productCount?: number;
 }
 
-export function Navbar({ onNavigate }: NavbarProps) {
+export function Navbar({
+  onNavigate,
+  tabsBar,
+}: NavbarProps) {
   const { user, signOut } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -46,20 +50,20 @@ export function Navbar({ onNavigate }: NavbarProps) {
   const displayName = user?.user_metadata?.full_name || userEmail.split('@')[0] || 'Administrator';
 
   return (
-    <header id="app-navbar" className="bg-[#2e4a3d] text-white border-b border-[#1a1716]/20 sticky top-0 z-40 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Name */}
-          <div className="flex items-center">
+    <header id="app-navbar" className="bg-[#2e4a3d] text-white border-b border-[#1a1716]/20 sticky top-0 z-40 shadow-xs w-full">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between min-h-16 py-2.5 sm:py-0 gap-3">
+          {/* Heading */}
+          <div className="flex items-center min-w-0">
             <button
               id="brand-logo-btn"
               onClick={() => onNavigate('/')}
-              className="flex items-center text-left group transition cursor-pointer"
+              className="flex items-center text-left group transition cursor-pointer min-w-0"
             >
               <div>
-                <div className="font-display text-lg tracking-tight text-white font-bold">
-                  SmartRun Products Manager
-                </div>
+                <h1 className="font-display text-lg sm:text-2xl font-semibold italic tracking-tight text-white leading-tight">
+                  Product Portfolio &amp; Inventory
+                </h1>
               </div>
             </button>
           </div>
@@ -142,6 +146,15 @@ export function Navbar({ onNavigate }: NavbarProps) {
           </div>
         </div>
       </div>
+
+      {/* Persistent Second Navbar Row: Seamless Green Tabs Bar Matching First Row */}
+      {tabsBar && (
+        <div className="w-full text-white">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
+            {tabsBar}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

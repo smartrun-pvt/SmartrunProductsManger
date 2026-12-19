@@ -12,7 +12,7 @@ import { TechniciansListView } from './views/TechniciansListView';
 import { TechnicianFormView } from './views/TechnicianFormView';
 import { supabase, supabaseProjectRef } from './lib/supabaseClient';
 import { ProductCategory } from './types';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 
 function AppContent() {
   const { user, isAdmin, isLoading } = useAuth();
@@ -121,15 +121,6 @@ function AppContent() {
   const editTechnicianMatch = currentPath.match(/^\/technicians\/([^/]+)\/edit$/);
   const editingTechnicianId = editTechnicianMatch ? editTechnicianMatch[1] : null;
 
-  const isFormPage = Boolean(
-    isAddProductPage ||
-      editingProductId ||
-      isAddOfferPage ||
-      editingOfferId ||
-      isAddTechnicianPage ||
-      editingTechnicianId
-  );
-
   const activeSectionTab: ActiveSectionTab =
     isTechniciansListPage || isAddTechnicianPage || editingTechnicianId
       ? 'technicians'
@@ -153,6 +144,48 @@ function AppContent() {
       onNavigateToOffers={() => navigate('/offers')}
     />
   );
+
+  // Context-aware floating action button configuration
+  const isAnyFormPage =
+    isAddProductPage ||
+    Boolean(editingProductId) ||
+    isAddTechnicianPage ||
+    Boolean(editingTechnicianId) ||
+    isAddOfferPage ||
+    Boolean(editingOfferId);
+
+  const floatingAction = isTechniciansListPage
+    ? {
+        id: 'btn-add-new-technician',
+        label: 'Add Technician',
+        onClick: () => navigate('/technicians/new'),
+      }
+    : isOffersListPage
+    ? {
+        id: 'btn-add-new-offer',
+        label: 'Add Offer',
+        onClick: () => navigate('/offers/new'),
+      }
+    : categoryFilter === 'electrical'
+    ? {
+        id: 'btn-add-new-product',
+        label: 'Add Electrical Item',
+        onClick: () => navigate('/products/new'),
+      }
+    : categoryFilter === 'construction'
+    ? {
+        id: 'btn-add-new-product',
+        label: 'Add Construction Item',
+        onClick: () => navigate('/products/new'),
+      }
+    : {
+        id: 'btn-add-new-product',
+        label: 'Add Product',
+        onClick: () => navigate('/products/new'),
+      };
+
+  const initialProductCategory: ProductCategory =
+    categoryFilter === 'construction' ? 'construction' : 'electrical';
 
   // Global Auth Guard: Redirect unauthenticated or non-admin users to /login
   useEffect(() => {
@@ -200,16 +233,11 @@ function AppContent() {
           }
           navigate(path);
         }}
+        tabsBar={sectionTabsElement}
       />
 
       {/* Main App Body */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {isFormPage && (
-          <div className="mb-6 bg-white p-3 border border-[#1a1716]/10 shadow-2xs flex items-center">
-            {sectionTabsElement}
-          </div>
-        )}
-
         {isAddTechnicianPage ? (
           <TechnicianFormView
             onCancel={() => navigate('/technicians')}
@@ -231,7 +259,6 @@ function AppContent() {
           <TechniciansListView
             onCreateTechnician={() => navigate('/technicians/new')}
             onEditTechnician={(id) => navigate(`/technicians/${id}/edit`)}
-            tabBar={sectionTabsElement}
             onSyncCount={handleSyncTechniciansCount}
           />
         ) : isAddOfferPage ? (
@@ -255,11 +282,11 @@ function AppContent() {
           <OffersListView
             onCreateOffer={() => navigate('/offers/new')}
             onEditOffer={(id) => navigate(`/offers/${id}/edit`)}
-            tabBar={sectionTabsElement}
             onSyncCount={handleSyncOffersCount}
           />
         ) : isAddProductPage ? (
           <ProductFormView
+            initialCategory={initialProductCategory}
             onCancel={() => navigate('/')}
             onSuccess={() => {
               fetchTabCounts();
@@ -281,11 +308,26 @@ function AppContent() {
             onEditProduct={(id) => navigate(`/products/${id}/edit`)}
             categoryFilter={categoryFilter}
             onSelectCategory={handleSelectCategory}
-            tabBar={sectionTabsElement}
+            refreshTrigger={0}
             onSyncProductCounts={handleSyncProductCounts}
           />
         )}
       </main>
+
+      {/* Context-Aware Floating Action Button (Bottom-Right Corner) */}
+      {!isAnyFormPage && (
+        <button
+          type="button"
+          id={floatingAction.id}
+          onClick={floatingAction.onClick}
+          aria-label={floatingAction.label}
+          title={floatingAction.label}
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-[#2e4a3d] hover:bg-[#233a2f] active:bg-[#1b2e25] text-white text-xs font-mono uppercase tracking-widest font-semibold shadow-lg hover:shadow-xl border border-white/15 transition-all cursor-pointer"
+        >
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <span>{floatingAction.label}</span>
+        </button>
+      )}
     </div>
   );
 }

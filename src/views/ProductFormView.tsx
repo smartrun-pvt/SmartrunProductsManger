@@ -39,12 +39,14 @@ import {
 
 interface ProductFormViewProps {
   productId?: string | null;
+  initialCategory?: ProductCategory;
   onCancel: () => void;
   onSuccess: () => void;
 }
 
 export function ProductFormView({
   productId,
+  initialCategory = 'electrical',
   onCancel,
   onSuccess,
 }: ProductFormViewProps) {
@@ -54,7 +56,7 @@ export function ProductFormView({
   // Form State
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
-  const [category, setCategory] = useState<ProductCategory>('electrical');
+  const [category, setCategory] = useState<ProductCategory>(initialCategory);
   const [subcategory, setSubcategory] = useState('');
   const [unit, setUnit] = useState('');
   const [price, setPrice] = useState<string>('');
@@ -76,11 +78,11 @@ export function ProductFormView({
   const [colors, setColors] = useState<string[]>([]);
   const [colorVariants, setColorVariants] = useState<ColorVariant[]>([]);
   const [identifiers, setIdentifiers] = useState<ProductIdentifiers>(() => ({
-    sku: isEditing ? '' : generateSmartSku({ category: 'electrical' }),
-    mpn: isEditing ? '' : generateSmartMpn({ category: 'electrical' }),
+    sku: isEditing ? '' : generateSmartSku({ category: initialCategory }),
+    mpn: isEditing ? '' : generateSmartMpn({ category: initialCategory }),
     gtin: '',
     hsn_code: '',
-    google_product_category: isEditing ? '' : suggestGoogleCategory('electrical'),
+    google_product_category: isEditing ? '' : suggestGoogleCategory(initialCategory),
     identifier_exists: false,
   }));
 
