@@ -6,8 +6,7 @@ import {
   AlertCircle, 
   Loader2, 
   ArrowRight,
-  RefreshCw,
-  ShieldAlert
+  RefreshCw
 } from 'lucide-react';
 
 interface LoginViewProps {
@@ -97,12 +96,12 @@ export function LoginView({ onSuccess }: LoginViewProps) {
           {/* Subtle accent hatch background */}
           <div className="absolute inset-0 bg-hatch-accent pointer-events-none" />
 
-          {/* Watermark "G" */}
+          {/* Watermark "S" */}
           <div 
             className="absolute -bottom-16 -right-8 font-display text-[26rem] lg:text-[34rem] leading-none opacity-5 text-white pointer-events-none select-none italic font-semibold"
             aria-hidden="true"
           >
-            G
+            S
           </div>
 
           <div className="relative z-10 space-y-6">
@@ -179,6 +178,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                 <input
                   id="input-login-email"
                   type="email"
+                  autoComplete="email"
                   required
                   placeholder="admin@example.com"
                   value={email}
@@ -208,6 +208,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                   <input
                     id="input-login-password"
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
                     required
                     placeholder="••••••••••••"
                     value={password}

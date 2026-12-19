@@ -61,21 +61,14 @@
   );
 }
 
-/* Custom subtle scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Hide scrollbars across the app while keeping scrolling functional */
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-::-webkit-scrollbar-track {
-  background: #f2efeb;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #d4cec4;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #2e4a3d;
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

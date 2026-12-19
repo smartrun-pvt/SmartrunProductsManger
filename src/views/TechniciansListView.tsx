@@ -548,7 +548,7 @@ export function TechniciansListView({
                   <div className="flex items-center gap-1.5">
                     {tech.phone && (
                       <a
-                        href={`tel:${tech.phone}`}
+                        href={`tel:${tech.phone.replace(/[^0-9+]/g, '')}`}
                         className="p-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-sm transition flex items-center gap-1 text-[11px] font-mono"
                         title={`Call ${tech.phone}`}
                       >
@@ -561,7 +561,7 @@ export function TechniciansListView({
                       <a
                         href={`https://wa.me/${tech.whatsapp.replace(/[^0-9]/g, '')}`}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="p-1.5 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-emerald-700 rounded-sm transition flex items-center gap-1 text-[11px] font-mono"
                         title="Chat on WhatsApp"
                       >

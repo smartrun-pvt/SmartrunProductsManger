@@ -353,13 +353,22 @@ export function ProductFormView({
         unit: unit.trim() || undefined,
         price: parsedPrice,
         mrp: parsedMrp !== null ? parsedMrp : undefined,
-        stock_quantity: !isNaN(parsedStock) ? parsedStock : 0,
-        delivery_minutes: !isNaN(parsedDelivery) ? parsedDelivery : 30,
+        stock_quantity: !isNaN(parsedStock) ? Math.max(0, parsedStock) : 0,
+        delivery_minutes: !isNaN(parsedDelivery) ? Math.max(1, parsedDelivery) : 30,
         description: description.trim() || undefined,
         in_stock: inStock,
         is_emergency: isEmergency,
         is_best_seller: isBestSeller,
-        image_urls: imageUrls.filter((url) => Boolean(url && url.trim())),
+        image_urls: imageUrls.filter((url) => {
+          const trimmed = url?.trim();
+          if (!trimmed) return false;
+          try {
+            const parsed = new URL(trimmed);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+          } catch {
+            return false;
+          }
+        }),
         specifications: baseSpecs as any,
         faqs: faqs
           .filter((f) => ((f.q ?? (f as any).question ?? '')).trim() && ((f.a ?? (f as any).answer ?? '')).trim())
